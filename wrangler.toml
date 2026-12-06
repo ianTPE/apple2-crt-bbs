@@ -13,4 +13,4 @@ BBS_NAME = "APPLE ][ CRT BBS"
 [[d1_databases]]
 binding = "DB"
 database_name = "apple2-crt-bbs"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "c4db99cf-a2f5-43b1-9945-3d64f9b2ed11"
