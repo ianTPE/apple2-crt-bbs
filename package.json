@@ -1,0 +1,17 @@
+{
+  "name": "apple2-crt-bbs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "40-column 1983-style WebSocket BBS on Cloudflare Workers + D1 for Apple ][ CRT",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init:local": "wrangler d1 execute apple2-crt-bbs --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute apple2-crt-bbs --remote --file=./schema.sql",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

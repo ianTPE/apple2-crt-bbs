@@ -1,0 +1,16 @@
+name = "apple2-crt-bbs"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Comma-separated allowed WebSocket origins (exact origin or http://localhost / http://127.0.0.1 prefix).
+ALLOWED_ORIGINS = "https://iantpe.github.io,http://localhost,http://127.0.0.1"
+BBS_NAME = "APPLE ][ CRT BBS"
+
+# After creating the D1 database with:
+#   npx wrangler d1 create apple2-crt-bbs
+# paste the returned database_id below:
+[[d1_databases]]
+binding = "DB"
+database_name = "apple2-crt-bbs"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

@@ -1,0 +1,46 @@
+# Apple ][ CRT BBS
+
+A lightweight 40-column, 1983-style WebSocket BBS running on **Cloudflare Workers + D1**, built as the dial-up companion for [Apple ][ CRT](https://iantpe.github.io/apple2-crt/).
+
+- Pure 7-bit ASCII, with all BBS UI lines strictly within **40 columns** (`\r\n`) for the Apple II green screen; BASIC listings are emitted unbroken per line so copy/paste back into `]` works cleanly.
+- Passwordless 1983-style handle login (`HANDLE>`, blank for `GUEST`; reserved staff handles such as `SYSOP` / `SYS0P` / `ADMIN` are blocked for regular callers).
+- Bulletins (`B`), Message Board (`M` / `W`), shared BASIC Programs library (`F` / `U`), and hidden SysOp moderation (`S` -> `DM <id>` / `DP <id>`, disconnects after 3 failed password attempts).
+- Per-IP rate limiting (15s cooldown, 5 posts/hour; IPs stored only as salted SHA-256 hashes) and `Origin` allow-listing.
+
+## Local development & tests
+
+```sh
+npm test                 # run unit tests (including SQLite schema check)
+npm install              # installs wrangler
+npm run db:init:local    # initialize local D1 SQLite database
+npm run dev              # start local Worker at http://127.0.0.1:8787
+```
+
+WebSocket endpoint: `ws://127.0.0.1:8787/ws`
+
+## Deploy to Cloudflare Workers (Free Tier)
+
+1. Log in to Cloudflare:
+   ```sh
+   npx wrangler login
+   ```
+2. Create the D1 database and copy the printed `database_id` into `wrangler.toml`:
+   ```sh
+   npx wrangler d1 create apple2-crt-bbs
+   ```
+3. Initialize the remote database tables & seed welcome message:
+   ```sh
+   npm run db:init:remote
+   ```
+4. Set your secrets (stored encrypted on Cloudflare, never committed to git):
+   - Use a **long, random** `SYSOP_PASSWORD` (e.g. 20+ random characters) and a random `IP_SALT` (so hashed IPv4 addresses cannot be brute-forced offline; without `IP_SALT`, the Worker logs a warning and falls back to a per-isolate ephemeral salt, which means the same IP hashes differently across isolates and per-IP rate limiting will not work reliably—so always set `IP_SALT` in production):
+   ```sh
+   npx wrangler secret put SYSOP_PASSWORD
+   npx wrangler secret put IP_SALT
+   ```
+5. Deploy:
+   ```sh
+   npm run deploy
+   ```
+
+After deployment, Cloudflare gives you a `wss://apple2-crt-bbs.<your-subdomain>.workers.dev/ws` URL to plug into the Apple ][ CRT simulated modem.
