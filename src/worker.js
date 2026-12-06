@@ -92,6 +92,12 @@ export default {
       }
     });
 
+    // Echo the client's close frame so its close handshake completes
+    // (otherwise the caller's socket hangs until it times out).
+    server.addEventListener("close", () => {
+      try { server.close(1000, "BYE"); } catch {}
+    });
+
     session.start().catch(() => {
       try { server.send("BBS INIT ERROR.\r\n"); server.close(1011, "INIT ERROR"); } catch {}
     });
