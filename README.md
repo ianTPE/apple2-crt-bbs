@@ -33,7 +33,7 @@ WebSocket endpoint: `ws://127.0.0.1:8787/ws`
    npm run db:init:remote
    ```
 4. Set your secrets (stored encrypted on Cloudflare, never committed to git):
-   - Use a **long, random** `SYSOP_PASSWORD` (e.g. 20+ random characters) and a random `IP_SALT` (so hashed IPv4 addresses cannot be brute-forced offline; without `IP_SALT`, the Worker logs a warning and falls back to a per-isolate ephemeral salt, which means the same IP hashes differently across isolates and per-IP rate limiting will not work reliably—so always set `IP_SALT` in production):
+   - Use a random `SYSOP_PASSWORD` of **at most 24 characters** (the SysOp prompt accepts no more). It is case-sensitive; to type it on an original Apple ][ / ][+ keyboard, stick to uppercase letters, digits and symbols such as `- . , / ! # $ % ?` and a random `IP_SALT` (so hashed IPv4 addresses cannot be brute-forced offline; without `IP_SALT`, the Worker logs a warning and falls back to a per-isolate ephemeral salt, which means the same IP hashes differently across isolates and per-IP rate limiting will not work reliably—so always set `IP_SALT` in production):
    ```sh
    npx wrangler secret put SYSOP_PASSWORD
    npx wrangler secret put IP_SALT
@@ -42,5 +42,9 @@ WebSocket endpoint: `ws://127.0.0.1:8787/ws`
    ```sh
    npm run deploy
    ```
+
+### Auto-deploy from GitHub
+
+This Worker is connected to this repository with Cloudflare **Workers Builds**: every push to `main` deploys automatically, so there is no need to run `npm run deploy` by hand. Schema changes are **not** applied automatically; run `npm run db:init:remote` (or a migration) yourself after changing `schema.sql`.
 
 After deployment, Cloudflare gives you a `wss://apple2-crt-bbs.<your-subdomain>.workers.dev/ws` URL to plug into the Apple ][ CRT simulated modem.
