@@ -28,7 +28,7 @@ WebSocket endpoint: `ws://127.0.0.1:8787/ws`
    ```sh
    npx wrangler d1 create apple2-crt-bbs
    ```
-3. Initialize the remote database tables & seed welcome message:
+3. Initialize the remote database tables & seed welcome message (run this **once**, on a new empty database):
    ```sh
    npm run db:init:remote
    ```
@@ -45,6 +45,6 @@ WebSocket endpoint: `ws://127.0.0.1:8787/ws`
 
 ### Auto-deploy from GitHub
 
-This Worker is connected to this repository with Cloudflare **Workers Builds**: every push to `main` deploys automatically, so there is no need to run `npm run deploy` by hand. Schema changes are **not** applied automatically; run `npm run db:init:remote` (or a migration) yourself after changing `schema.sql`.
+This Worker is connected to this repository with Cloudflare **Workers Builds**: every push to `main` deploys automatically, so there is no need to run `npm run deploy` by hand. Database changes are **not** applied automatically. Do not re-run `schema.sql` against an existing database to change it: its `CREATE TABLE IF NOT EXISTS` statements skip existing tables (so new columns are never added), and its seed `INSERT`s add duplicate welcome rows. Instead, write a migration that describes only the change and apply it with `npx wrangler d1 migrations create apple2-crt-bbs <name>` / `npx wrangler d1 migrations apply apple2-crt-bbs --remote`.
 
 After deployment, Cloudflare gives you a `wss://apple2-crt-bbs.<your-subdomain>.workers.dev/ws` URL to plug into the Apple ][ CRT simulated modem.
