@@ -18,6 +18,15 @@ npm run dev              # start local Worker at http://127.0.0.1:8787
 
 WebSocket endpoint: `ws://127.0.0.1:8787/ws`
 
+### Terminal client
+
+A tiny keystroke-by-keystroke client is included for testing from a terminal (Node.js 22+). Press `Ctrl+]` to quit.
+
+```sh
+npm run client                                  # production BBS
+npm run client -- ws://127.0.0.1:8787/ws        # local dev server
+```
+
 ## Deploy to Cloudflare Workers (Free Tier)
 
 1. Log in to Cloudflare:
