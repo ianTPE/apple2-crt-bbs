@@ -43,6 +43,18 @@ WebSocket endpoint: `ws://127.0.0.1:8787/ws`
    npm run deploy
    ```
 
+### Optional: Telegram notifications for new messages
+
+When both secrets below are set, every new message posted with `W` is forwarded to your Telegram chat (plain text: message number, handle, subject and body). If they are not set, the feature is off. A Telegram failure never affects posting.
+
+1. Create a bot with [@BotFather](https://t.me/BotFather) and copy its token.
+2. Send your bot any message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and copy `message.chat.id`.
+3. Store both as secrets (no redeploy needed):
+   ```sh
+   npx wrangler secret put TELEGRAM_BOT_TOKEN
+   npx wrangler secret put TELEGRAM_CHAT_ID
+   ```
+
 ### Auto-deploy from GitHub
 
 This Worker is connected to this repository with Cloudflare **Workers Builds**: every push to `main` deploys automatically, so there is no need to run `npm run deploy` by hand. Database changes are **not** applied automatically. Do not re-run `schema.sql` against an existing database to change it: its `CREATE TABLE IF NOT EXISTS` statements skip existing tables (so new columns are never added), and its seed `INSERT`s add duplicate welcome rows. Instead, write a migration that describes only the change and apply it with `npx wrangler d1 migrations create apple2-crt-bbs <name>` / `npx wrangler d1 migrations apply apple2-crt-bbs --remote`.

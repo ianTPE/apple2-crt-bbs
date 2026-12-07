@@ -1,5 +1,6 @@
 import { createBbsSession } from "./bbs.js";
 import { createD1Store } from "./store.js";
+import { createTelegramNotifier, withMessageNotifications } from "./notify.js";
 
 let ephemeralSalt;
 let warnedNoSalt = false;
@@ -27,7 +28,7 @@ async function hashIp(ip, salt) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname === "/" || url.pathname === "/health") {
@@ -70,7 +71,12 @@ export default {
 
     const ip = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
     const ipHash = await hashIp(ip, salt);
-    const store = createD1Store(env.DB);
+    const bbsName = env.BBS_NAME || "APPLE ][ CRT BBS";
+    const store = withMessageNotifications(createD1Store(env.DB), {
+      notify: createTelegramNotifier({ token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }),
+      defer: (promise) => ctx.waitUntil(promise),
+      bbsName,
+    });
     const session = createBbsSession({
       store,
       send: (text) => {
@@ -80,7 +86,7 @@ export default {
         try { server.close(1000, "HANG UP"); } catch {}
       },
       ipHash,
-      bbsName: env.BBS_NAME || "APPLE ][ CRT BBS",
+      bbsName,
       sysopPassword: env.SYSOP_PASSWORD || "",
     });
 
