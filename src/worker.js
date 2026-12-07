@@ -1,6 +1,6 @@
 import { createBbsSession } from "./bbs.js";
 import { createD1Store } from "./store.js";
-import { createTelegramNotifier, withMessageNotifications } from "./notify.js";
+import { createTelegramNotifier, withPostNotifications } from "./notify.js";
 
 let ephemeralSalt;
 let warnedNoSalt = false;
@@ -72,7 +72,7 @@ export default {
     const ip = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
     const ipHash = await hashIp(ip, salt);
     const bbsName = env.BBS_NAME || "APPLE ][ CRT BBS";
-    const store = withMessageNotifications(createD1Store(env.DB), {
+    const store = withPostNotifications(createD1Store(env.DB), {
       notify: createTelegramNotifier({ token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }),
       defer: (promise) => ctx.waitUntil(promise),
       bbsName,

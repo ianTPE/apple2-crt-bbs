@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createBbsSession } from "../src/bbs.js";
 import { createMemoryStore } from "../src/store.js";
-import { createTelegramNotifier, formatMessageNotice, withMessageNotifications } from "../src/notify.js";
+import { createTelegramNotifier, formatMessageNotice, withPostNotifications } from "../src/notify.js";
 
 function sessionWith(store) {
   let output = "";
@@ -21,7 +21,7 @@ test("notifier is disabled unless both bot token and chat id are set", () => {
   assert.equal(createTelegramNotifier({ token: "T" }), null);
   assert.equal(createTelegramNotifier({ chatId: "1" }), null);
   const store = createMemoryStore();
-  assert.equal(withMessageNotifications(store, { notify: null, defer: () => {} }), store);
+  assert.equal(withPostNotifications(store, { notify: null, defer: () => {} }), store);
 });
 
 test("notifier POSTs plain-text sendMessage to the bot's chat", async () => {
@@ -51,7 +51,7 @@ test("notifier rejects on a non-OK Telegram response", async () => {
 test("posting a BBS message sends one notification with id, author, subject and body", async () => {
   const sent = [];
   const deferred = [];
-  const store = withMessageNotifications(createMemoryStore(), {
+  const store = withPostNotifications(createMemoryStore(), {
     notify: async (text) => { sent.push(text); },
     defer: (p) => deferred.push(p),
     bbsName: "TEST BBS",
@@ -67,10 +67,29 @@ test("posting a BBS message sends one notification with id, author, subject and 
   assert.equal(sent[0], "[TEST BBS] NEW MSG #2\nFROM: WOZ\nSUBJ: HELLO WORLD\n\nFIRST LINE\nSECOND LINE");
 });
 
+test("uploading a BASIC program sends one notification with id, name, author, about and source", async () => {
+  const sent = [];
+  const deferred = [];
+  const store = withPostNotifications(createMemoryStore(), {
+    notify: async (text) => { sent.push(text); },
+    defer: (p) => deferred.push(p),
+    bbsName: "TEST BBS",
+  });
+  const s = sessionWith(store);
+  await s.session.start();
+  await s.session.receive("WOZ\r");
+  await s.session.receive("f\ru\rHELLO\rPRINTS HELLO\r10 PRINT \"HELLO\"\r20 GOTO 10\r.\r");
+  await Promise.all(deferred);
+
+  assert.match(s.output, /SAVED FILE #2!/);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0], '[TEST BBS] NEW FILE #2\nNAME: HELLO\nFROM: WOZ\nABOUT: PRINTS HELLO\n\n10 PRINT "HELLO"\n20 GOTO 10');
+});
+
 test("rate-limited posts do not notify, and a failing notifier never breaks posting", async () => {
   const deferred = [];
   let attempts = 0;
-  const store = withMessageNotifications(createMemoryStore({ nowSec: () => 10000 }), {
+  const store = withPostNotifications(createMemoryStore({ nowSec: () => 10000 }), {
     notify: async () => { attempts++; throw new Error("telegram down"); },
     defer: (p) => deferred.push(p),
   });

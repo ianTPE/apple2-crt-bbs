@@ -43,9 +43,9 @@ WebSocket endpoint: `ws://127.0.0.1:8787/ws`
    npm run deploy
    ```
 
-### Optional: Telegram notifications for new messages
+### Optional: Telegram notifications for new messages and programs
 
-When both secrets below are set, every new message posted with `W` is forwarded to your Telegram chat (plain text: message number, handle, subject and body). If they are not set, the feature is off. A Telegram failure never affects posting.
+When both secrets below are set, every new message posted with `W` (number, handle, subject, body) and every BASIC program uploaded with `U` (number, name, handle, description, source) is forwarded to your Telegram chat as plain text. If they are not set, the feature is off. A Telegram failure never affects posting.
 
 1. Create a bot with [@BotFather](https://t.me/BotFather) and copy its token.
 2. Send your bot any message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and copy `message.chat.id`.
